@@ -4,7 +4,7 @@ Appka na sťahovanie videa a zvuku z YouTube. Dá sa používať v počítači a
 
 ## Program do počítača
 
-V časti **Releases** stiahni súbor pre Windows alebo Mac a spusti ho. Python netreba. Program sa každý týždeň zostavuje nanovo; keď sťahovanie prestane fungovať, stiahni si najnovšiu verziu.
+V časti **Releases** stiahni súbor pre Windows alebo Mac a spusti ho. Python netreba. Appka sa otvorí v prehliadači; vypneš ju tlačidlom **Ukončiť**, na Windowse aj zatvorením stránky. Program sa každý týždeň zostavuje nanovo; keď sťahovanie prestane fungovať, stiahni si najnovšiu verziu.
 
 Na Macu treba súbor pred prvým spustením povoliť v Termináli: `chmod +x YT-Stahovac-Mac` a `xattr -d com.apple.quarantine YT-Stahovac-Mac`.
 

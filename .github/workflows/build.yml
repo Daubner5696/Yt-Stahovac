@@ -28,6 +28,16 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt pyinstaller
       - run: python build.py
+      - name: Vyskúšať, že sa program spustí a ukončí
+        env:
+          YT_NO_BROWSER: "1"
+        run: |
+          "dist/${{ matrix.file }}" & PID=$!
+          curl -sf --retry 30 --retry-delay 2 --retry-all-errors http://127.0.0.1:8765/health
+          curl -sf http://127.0.0.1:8765/ | grep -q "<title>YT"
+          curl -sf http://127.0.0.1:8765/static/figtree-latin-wght-normal.woff2 -o font.woff2
+          curl -sf -H "Content-Type: application/json" -d "{}" http://127.0.0.1:8765/api/quit
+          wait $PID
       - run: mv "dist/${{ matrix.file }}" "${{ matrix.asset }}"
       - name: Zverejniť na stránke Releases
         run: |

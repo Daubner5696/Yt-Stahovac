@@ -10,6 +10,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.request
 import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -35,7 +36,13 @@ VIDEO_FORMATS = {"mp4", "mkv", "webm"}
 AUDIO_FORMATS = {"mp3", "m4a", "opus", "flac", "wav"}
 MP3_BITRATES = {"320", "256", "192", "128"}
 
+# Program pre Windows nemá okno konzoly, preto sa vypne po zatvorení stránky
+AUTO_EXIT = getattr(sys, "frozen", False) and sys.platform == "win32"
+STATIC = {p.name: p for p in (HERE / "static").glob("*.woff2")}
+
 JOBS = {}
+TABS = set()
+SERVER = None
 JOBS_LOCK = threading.Lock()
 
 
@@ -256,7 +263,43 @@ def open_folder(_req):
     return {"ok": True}
 
 
-ROUTES = {"/api/info": lambda req: get_info(req.get("url")),
+def hello(req):
+    TABS.add(str(req.get("tab")))
+    return {"online": ONLINE}
+
+
+def bye(req):
+    TABS.discard(str(req.get("tab")))
+    if AUTO_EXIT and not TABS:
+        threading.Thread(target=exit_when_unused, daemon=True).start()
+    return {"ok": True}
+
+
+def exit_when_unused():
+    """Počká na prípadné obnovenie stránky a na dokončenie sťahovania."""
+    time.sleep(10)
+    while any(j["status"] == "running" for j in JOBS.values()):
+        time.sleep(1)
+    if not TABS:
+        stop_server()
+
+
+def stop_server():
+    for job in JOBS.values():
+        job["cancel"] = True
+    if SERVER:
+        SERVER.shutdown()
+
+
+def quit_app(_req):
+    if ONLINE:
+        raise UserError("Online verzia sa odtiaľto nedá vypnúť.")
+    threading.Timer(0.5, stop_server).start()
+    return {"ok": True}
+
+
+ROUTES = {"/api/hello": hello, "/api/bye": bye, "/api/quit": quit_app,
+          "/api/info": lambda req: get_info(req.get("url")),
           "/api/download": start_job, "/api/cancel": cancel_job,
           "/api/open": open_folder}
 
@@ -269,7 +312,7 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(status)
-        self.send_header("Content-Type", ctype + "; charset=utf-8")
+        self.send_header("Content-Type", ctype if ctype.startswith("font/") else ctype + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -325,11 +368,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/health":
-            return self.reply(200, {"ok": True})
+            return self.reply(200, {"app": "yt-stahovac"})
         if not self.allowed():
             return
         if self.path.startswith("/api/files/"):
             return self.send_file(self.path.removeprefix("/api/files/"))
+        if font := STATIC.get(self.path.removeprefix("/static/")):
+            return self.reply(200, font.read_bytes(), "font/woff2")
         if self.path == "/":
             return self.reply(200, INDEX.read_bytes(), "text/html")
         job = JOBS.get(self.path.removeprefix("/api/jobs/"))
@@ -355,25 +400,55 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    global OUT_DIR
+    global OUT_DIR, PORT, SERVER
     if ONLINE:
         OUT_DIR = Path(tempfile.mkdtemp(prefix="ytstahovac-online-"))
         print(f"YT Sťahovač beží online na porte {PORT}", flush=True)
         ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
-    address = f"http://127.0.0.1:{PORT}"
-    try:
-        server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    except OSError:
-        sys.exit(f"Port {PORT} je obsadený. Appka už možno beží: {address}")
+    for PORT in range(PORT, PORT + 10):
+        address = f"http://127.0.0.1:{PORT}"
+        if already_running(address):  # druhé spustenie len otvorí bežiacu appku
+            print(f"Appka už beží na {address}")
+            return open_browser(address)
+        try:
+            SERVER = LocalServer(("127.0.0.1", PORT), Handler)
+            break
+        except OSError:
+            continue
+    else:
+        sys.exit("Nenašiel sa voľný port. Reštartuj počítač a skús to znova.")
     print(f"YT Sťahovač beží na {address}\nSúbory sa ukladajú do: {OUT_DIR}\n"
-          "Appku ukončíš zavretím tohto okna alebo Ctrl+C.", flush=True)
-    if not os.environ.get("YT_NO_BROWSER"):
-        webbrowser.open(address)
+          "Appku ukončíš tlačidlom Ukončiť na stránke alebo Ctrl+C.", flush=True)
+    open_browser(address)
     try:
-        server.serve_forever()
+        SERVER.serve_forever()
     except KeyboardInterrupt:
         pass
+    deadline = time.time() + 5  # zrušené sťahovania po sebe ešte upracú
+    while time.time() < deadline and any(j["status"] == "running" for j in JOBS.values()):
+        time.sleep(0.1)
+
+
+class LocalServer(ThreadingHTTPServer):
+    # Na Windowse by inak dva programy mohli zdieľať ten istý port
+    allow_reuse_address = sys.platform != "win32"
+
+
+def already_running(address):
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    try:
+        with opener.open(address + "/health", timeout=1) as res:
+            return json.load(res).get("app") == "yt-stahovac"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def open_browser(address):
+    if not os.environ.get("YT_NO_BROWSER"):
+        webbrowser.open(address)
 
 
 if __name__ == "__main__":
+    if sys.stdout is None:  # bez konzoly nie je kam vypisovať
+        sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
     main()

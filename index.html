@@ -3,59 +3,62 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>YT Sťahovač</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1f0,#141918);--card:light-dark(#fff,#1e2523);--text:light-dark(#17211e,#e8eeec);--muted:light-dark(#5a6864,#9aaaa5);--line:light-dark(#cfd8d5,#38433f);--accent:light-dark(#0b6b57,#5fd0b4);--on:light-dark(#fff,#0c1f1a);--err:light-dark(#a62b1f,#ff9d90)}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:40px 16px}
-h1{font-size:28px;margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:16px}
-label,legend{display:block;font-weight:600;margin:0 0 6px;padding:0}
-.row{display:flex;gap:10px}.row input{flex:1;min-width:0}
-input[type=text],select,button{font:inherit;min-height:44px;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:var(--card);color:var(--text)}
-select{width:100%}
-button{cursor:pointer;font-weight:600}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.video{display:flex;gap:16px;margin-bottom:20px}.video img{width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;flex:none}
-.video h2{font-size:18px;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
-p{margin:0}.muted{color:var(--muted);font-size:14px}
-fieldset{border:0;padding:0;margin:0 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-fieldset label{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0;cursor:pointer}
-fieldset label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-input[type=radio]{accent-color:var(--accent)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-#note{margin:12px 0 16px}#go{width:100%}
-progress{width:100%;height:12px;accent-color:var(--accent);margin:10px 0 6px}
-.job .row{align-items:center;justify-content:space-between}.job b{overflow-wrap:anywhere;min-width:0}
-#error{color:var(--err);margin-top:12px;overflow-wrap:anywhere}.bad{color:var(--err)}
-@media(max-width:480px){.grid{grid-template-columns:1fr}.video{flex-direction:column}.video img{width:100%}}
+@font-face{font-family:Figtree;src:url(static/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
+@font-face{font-family:Figtree;src:url(static/figtree-latin-ext-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02BA}
+:root{color-scheme:only light;--bg:#ffc91f;--ink:#1b1810;--card:#fff;--well:#ece7d8;--soft:#4d4115;--mute:#625c4c;--line:#d9d3c2;--go:#0b4fd6;--bad:#b3201a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:820px;margin:auto;padding:clamp(20px,4vw,48px) max(16px,4vw)}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:clamp(32px,5.5vw,52px);line-height:1.05;font-weight:800;margin:0 0 8px;letter-spacing:-.02em}
+p{margin:0}.lead{margin:0 0 24px;color:var(--soft)}
+.card{background:var(--card);border-radius:6px;box-shadow:0 2px 0 #0002,0 10px 24px #0000001f;padding:20px;margin-top:16px}
+.l,legend{display:block;font-weight:600;padding:0;margin:0 0 8px}
+.row{display:flex;gap:10px}.row input{flex:1}
+input[type=text]{height:48px;font:inherit;padding:0 12px;border:2px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid currentColor;background:none;color:var(--ink);cursor:pointer;flex:none}
+button.p{background:var(--go);color:#fff;border-color:var(--go)}button:disabled{opacity:.5;cursor:default}
+#go{width:100%;min-height:52px;font-size:18px}
+:is(button,input):focus-visible,label:has(:focus-visible){outline:3px solid var(--go);outline-offset:2px}
+#error{background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:6px;font-weight:600;margin-top:16px;overflow-wrap:anywhere}
+.video{display:flex;gap:16px;align-items:center;margin-bottom:20px}.video img{width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:var(--well);flex:none}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:0 0 4px;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kinds label,.f label{position:relative;cursor:pointer;border:2px solid var(--line);border-radius:6px;font-weight:600}
+.kinds label{padding:8px;font-size:18px;font-weight:800;text-align:center}.kinds svg{width:100%;aspect-ratio:16/7;border-radius:3px;display:block;margin-bottom:8px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.f label{display:grid;place-items:center;min-height:48px;padding:4px 8px;line-height:1.2;text-align:center}
+.f small{font-weight:400}
+.kinds input,.f input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+label:has(:checked){background:var(--ink);color:var(--card);border-color:var(--ink)}label:has(:disabled){opacity:.4}
+progress{width:100%;height:10px;accent-color:var(--go);display:block;margin:12px 0 8px}
+.job .row{align-items:center;justify-content:space-between}.job b{overflow-wrap:anywhere}.job .note{overflow-wrap:anywhere}.bad{color:var(--bad)}
+@media(max-width:520px){.video{display:block}.video img{width:100%;margin-bottom:12px}.job .row{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main>
-<h1>YT Sťahovač</h1>
+<header><div><h1>YT Sťahovač</h1><p class="lead">Video alebo zvuk z YouTube vo formáte a kvalite, ktorú si vyberieš.</p></div>
+<button id="quit" type="button" hidden>Ukončiť</button></header>
 <form id="search" class="card">
-  <label for="url">Odkaz na YouTube video</label>
+  <label class="l" for="url">Odkaz na YouTube video</label>
   <div class="row"><input id="url" type="text" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/watch?v=…" required autofocus>
-  <button class="main" id="load">Načítať</button></div>
-  <p id="error" role="alert" hidden></p>
+  <button class="p" id="load">Načítať</button></div>
 </form>
+<p id="error" role="alert" hidden></p>
 <form id="options" class="card" hidden>
-  <div class="video"><img id="thumb" alt=""><div><h2 id="title"></h2><p class="muted" id="meta"></p></div></div>
-  <fieldset aria-label="Čo stiahnuť">
-    <label><input type="radio" name="kind" value="video" checked> Video so zvukom</label>
-    <label><input type="radio" name="kind" value="audio"> Iba zvuk</label>
-  </fieldset>
-  <div class="grid">
-    <div><label for="format">Formát</label><select id="format"></select></div>
-    <div id="resBox"><label for="resolution">Rozlíšenie</label><select id="resolution"></select></div>
-    <div id="rateBox"><label for="bitrate">Kvalita</label><select id="bitrate">
-      <option value="320">320 kbps</option><option value="256">256 kbps</option><option value="192" selected>192 kbps</option><option value="128">128 kbps</option></select></div>
-  </div>
-  <p class="muted" id="note"></p>
-  <button class="main" id="go">Stiahnuť</button>
+  <div class="video"><img id="thumb" alt=""><div><h2 id="title"></h2><p class="note" id="meta"></p></div></div>
+  <fieldset><legend>Čo stiahnuť</legend><div class="kinds">
+    <label><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#7a1f3d" d="M0 0h320v200H0z"/><path fill="#0003" d="M48 46h234v122H48z"/><path fill="#1b1810" d="M42 38h234v122H42z"/><path fill="#fff" d="M50 44h14v10h-14zM50 144h14v10h-14z"/><path fill="#fff" d="M75 44h14v10h-14zM75 144h14v10h-14z"/><path fill="#fff" d="M100 44h14v10h-14zM100 144h14v10h-14z"/><path fill="#fff" d="M125 44h14v10h-14zM125 144h14v10h-14z"/><path fill="#fff" d="M150 44h14v10h-14zM150 144h14v10h-14z"/><path fill="#fff" d="M175 44h14v10h-14zM175 144h14v10h-14z"/><path fill="#fff" d="M200 44h14v10h-14zM200 144h14v10h-14z"/><path fill="#fff" d="M225 44h14v10h-14zM225 144h14v10h-14z"/><path fill="#fff" d="M250 44h14v10h-14zM250 144h14v10h-14z"/><path fill="#f0a24a" d="M50 60h218v78H50z"/><path fill="#d9603b" d="m50 138 60-44 44 26 50-36 64 40v14z"/><circle cx="159" cy="99" r="27" fill="#fff"/><path fill="#7a1f3d" d="m150 84 25 15-25 15z"/></svg><input type="radio" name="kind" value="video" checked>Video so zvukom</label>
+    <label><svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#0d5f63" d="M0 0h320v200H0z"/><path stroke="#ffc91f" stroke-width="7" stroke-linecap="round" d="M22 92v16"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M34 60v79"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M46 42v115"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M58 44v111"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M70 62v77"/><path stroke="#ffc91f" stroke-width="7" stroke-linecap="round" d="M82 82v35"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M94 90v20"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M106 90v19"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M118 76v47"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M130 63v74"/><path stroke="#ffc91f" stroke-width="7" stroke-linecap="round" d="M142 63v74"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M154 80v39"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M166 74v52"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M178 45v109"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M190 31v138"/><path stroke="#ffc91f" stroke-width="7" stroke-linecap="round" d="M202 37v125"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M214 61v78"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M226 89v23"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M238 77v47"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M250 74v52"/><path stroke="#ffc91f" stroke-width="7" stroke-linecap="round" d="M262 85v30"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M274 86v28"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M286 83v35"/><path stroke="#fff" stroke-width="7" stroke-linecap="round" d="M298 89v22"/></svg><input type="radio" name="kind" value="audio">Iba zvuk</label></div></fieldset>
+  <fieldset><legend>Formát</legend><div class="f" id="formats"></div><p class="note" id="note" style="margin-top:8px"></p></fieldset>
+  <fieldset id="resBox"><legend>Rozlíšenie</legend><div class="f" id="resolutions"></div></fieldset>
+  <fieldset id="rateBox"><legend>Kvalita MP3</legend><div class="f" id="bitrates"></div></fieldset>
+  <button class="p" id="go">Stiahnuť</button>
 </form>
 <section id="jobs" aria-live="polite"></section>
 </main>
@@ -83,22 +86,33 @@ async function api(path, body) {
 }
 function showError(text) { $('error').textContent = text || ''; $('error').hidden = !text; }
 function el(tag, cls, text) { const e = document.createElement(tag); e.className = cls || ''; e.textContent = text || ''; return e; }
-const kind = () => document.querySelector('[name=kind]:checked').value;
+const picked = name => document.querySelector(`[name=${name}]:checked`)?.value;
+const kind = () => picked('kind');
+function tiles(box, name, items, selected) {
+  $(box).replaceChildren(...items.map(([value, text, extra]) => {
+    const label = el('label'), input = el('input'), span = el('span', '', text);
+    Object.assign(input, {type: 'radio', name, value, checked: String(value) === String(selected)});
+    if (extra) span.append(el('br'), el('small', '', extra));
+    label.append(input, span); return label;
+  }));
+}
 const mb = n => (n / 1048576).toLocaleString('sk', {maximumFractionDigits: 1}) + ' MB';
 const time = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0');
   return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
 
 function fillFormats() {
-  $('format').replaceChildren(...Object.keys(FORMATS[kind()]).map(f => new Option(f.toUpperCase(), f)));
+  const names = Object.keys(FORMATS[kind()]);
+  tiles('formats', 'format', names.map(f => [f, f.toUpperCase()]), names[0]);
   refresh();
 }
 function refresh() {
   $('resBox').hidden = kind() !== 'video';
-  $('rateBox').hidden = $('format').value !== 'mp3';
-  $('note').textContent = FORMATS[kind()][$('format').value];
+  $('rateBox').hidden = picked('format') !== 'mp3';
+  $('note').textContent = FORMATS[kind()][picked('format')];
 }
+tiles('bitrates', 'bitrate', [320, 256, 192, 128].map(b => [b, b + ' kbps']), 192);
 document.querySelectorAll('[name=kind]').forEach(r => r.onchange = fillFormats);
-$('format').onchange = refresh;
+$('formats').onchange = refresh;
 
 $('search').onsubmit = async e => {
   e.preventDefault(); showError(); $('options').hidden = true;
@@ -109,13 +123,12 @@ $('search').onsubmit = async e => {
     $('title').textContent = info.title;
     $('meta').textContent = [info.author, info.duration && time(info.duration)].filter(Boolean).join(' · ');
     $('thumb').hidden = !info.thumbnail; $('thumb').src = info.thumbnail || '';
-    $('resolution').replaceChildren(...info.resolutions.map(r =>
-      new Option(r.value + 'p' + (r.fps > 30 ? ` (${r.fps} fps)` : ''), r.value)));
-    const hd = info.resolutions.find(r => r.value <= 1080);
-    if (hd) $('resolution').value = hd.value;
+    const best = info.resolutions.find(r => r.value <= 1080) || info.resolutions[0];
+    tiles('resolutions', 'resolution', info.resolutions.map(r =>
+      [r.value, r.value + 'p', r.fps > 30 ? r.fps + ' fps' : '']), best?.value);
     const noVideo = !info.resolutions.length;
     document.querySelector('[value=video]').disabled = noVideo;
-    if (noVideo) document.querySelector('[value=audio]').checked = true;
+    document.querySelector(noVideo ? '[value=audio]' : `[value=${kind()}]`).checked = true;
     fillFormats(); $('options').hidden = false;
   } catch (err) { showError(err.message); }
   $('load').disabled = false; $('load').textContent = 'Načítať';
@@ -124,14 +137,14 @@ $('search').onsubmit = async e => {
 $('options').onsubmit = async e => {
   e.preventDefault(); showError();
   try {
-    const job = await api('/api/download', {url: current.url, kind: kind(), format: $('format').value,
-      resolution: $('resolution').value, bitrate: $('bitrate').value});
-    track(job.id, current.title, $('format').value.toUpperCase());
+    const job = await api('/api/download', {url: current.url, kind: kind(), format: picked('format'),
+      resolution: picked('resolution'), bitrate: picked('bitrate')});
+    track(job.id, current.title, picked('format').toUpperCase());
   } catch (err) { showError(err.message); }
 };
 
 async function track(id, title, format) {
-  const card = el('div', 'card job'), row = el('div', 'row'), bar = el('progress'), info = el('p', 'muted'), btn = el('button', '', 'Zrušiť');
+  const card = el('div', 'card job'), row = el('div', 'row'), bar = el('progress'), info = el('p', 'note'), btn = el('button', '', 'Zrušiť');
   bar.max = 100; bar.setAttribute('aria-label', 'Priebeh');
   row.append(el('b', '', `${title} (${format})`), btn); card.append(row, bar, info); $('jobs').prepend(card);
   btn.onclick = () => { btn.disabled = true; api('/api/cancel', {id}).catch(() => {}); };
@@ -157,11 +170,22 @@ async function track(id, title, format) {
       }
     } else {
       btn.remove(); info.textContent = j.status === 'cancelled' ? 'Zrušené' : j.error;
-      if (j.status === 'error') info.className = 'bad';
+      if (j.status === 'error') info.className = 'note bad';
     }
     return;
   }
 }
+
+// V počítači appka pozná otvorené stránky a po zatvorení poslednej sa môže vypnúť
+const tab = Math.random().toString(36).slice(2);
+async function hello() { try { const s = await api('/api/hello', {tab}); $('quit').hidden = s.online; } catch {} }
+addEventListener('pageshow', hello);
+addEventListener('pagehide', () => fetch('/api/bye', {method: 'POST', keepalive: true,
+  headers: {'Content-Type': 'application/json'}, body: JSON.stringify({tab})}));
+$('quit').onclick = async () => {
+  try { await api('/api/quit', {}); } catch {}
+  document.querySelector('main').replaceChildren(el('h1', '', 'Appka je ukončená'), el('p', 'lead', 'Túto stránku môžeš zavrieť.'));
+};
 </script>
 </body>
 </html>
