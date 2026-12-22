@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: yt-stahovac
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
