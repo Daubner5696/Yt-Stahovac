@@ -29,6 +29,7 @@ jobs:
       - run: pip install -r requirements.txt pyinstaller
       - run: python build.py
       - name: Vyskúšať, že sa program spustí a ukončí
+        timeout-minutes: 3
         env:
           YT_NO_BROWSER: "1"
         run: |

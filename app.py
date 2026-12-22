@@ -449,6 +449,8 @@ def open_browser(address):
 
 
 if __name__ == "__main__":
-    if sys.stdout is None:  # bez konzoly nie je kam vypisovať
+    if AUTO_EXIT or sys.stdout is None:  # bez konzoly nie je kam vypisovať
         sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    else:  # konzola nemusí poznať slovenské znaky
+        sys.stdout.reconfigure(errors="replace")
     main()
